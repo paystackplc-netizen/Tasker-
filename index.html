@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emmiee Makanaki - AI-Powered Code & Document Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-rust.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-go.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-serif { font-family: 'Merriweather', serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        
+        /* Glassmorphism */
+        .glass { 
+            background: rgba(20, 20, 30, 0.85); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+        }
+        
+        /* Editor Styles */
+        .editor-container { position: relative; overflow: hidden; }
+        .editor-layer { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            padding: 1.5rem; font-size: 14px; line-height: 1.6; tab-size: 2; 
+            font-family: 'JetBrains Mono', monospace; 
+        }
+        
+        #code-input { 
+            z-index: 10; color: transparent; background: transparent; caret-color: #22d3ee; 
+            resize: none; border: none; outline: none; overflow: auto; white-space: pre; 
+        }
+        #code-highlight { z-index: 5; pointer-events: none; overflow: hidden; }
+        
+        /* Document Editor Styles */
+        .document-editor { 
+            font-family: 'Merriweather', serif; 
+            line-height: 1.8; 
+            color: #e4e4e7;
+        }
+        .document-editor:focus { outline: none; }
+        .document-editor h1 { font-size: 2.5em; font-weight: 700; margin-bottom: 0.5em; color: #fafafa; border-bottom: 2px solid #22d3ee; padding-bottom: 0.3em; }
+        .document-editor h2 { font-size: 1.8em; font-weight: 600; margin-top: 1.5em; margin-bottom: 0.5em; color: #e4e4e7; }
+        .document-editor h3 { font-size: 1.4em; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; color: #d4d4d8; }
+        .document-editor p { margin-bottom: 1em; text-align: justify; }
+        .document-editor blockquote { 
+            border-left: 4px solid #22d3ee; 
+            padding-left: 1em; margin: 1em 0; 
+            font-style: italic; color: #a1a1aa;
+            background: rgba(34, 211, 238, 0.05);
+            padding: 1em;
+            border-radius: 0 8px 8px 0;
+        }
+        .document-editor ul, .document-editor ol { margin-left: 2em; margin-bottom: 1em; }
+        .document-editor li { margin-bottom: 0.3em; }
+        .document-editor strong { color: #22d3ee; font-weight: 700; }
+        .document-editor em { color: #f472b6; }
+        
+        /* Animations */
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse-glow { 
+            0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); } 
+            50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6); } 
+        }
+        @keyframes typing { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        .animate-slide-up { animation: slideUp 0.3s ease-out; }
+        .ai-active { animation: pulse-glow 2s infinite; }
+        .cursor-blink::after { content: '|'; animation: typing 1s infinite; color: #22d3ee; }
+        .spin { animation: spin 1s linear infinite; }
+        
+        /* Syntax Highlighting Overrides */
+        pre[class*="language-"] { margin: 0 !important; background: transparent !important; padding: 0 !important; }
+        code[class*="language-"] { text-shadow: none !important; font-family: 'JetBrains Mono', monospace !important; }
+        
+        /* Split Pane */
+        .resizer { width: 4px; cursor: col-resize; background: #27272a; transition: background 0.2s; }
+        .resizer:hover { background: #22d3ee; }
+        .resizer-horizontal { height: 4px; cursor: row-resize; background: #27272a; transition: background 0.2s; }
+        .resizer-horizontal:hover { background: #22d3ee; }
+        
+        /* File Tree */
+        .file-item { transition: all 0.2s; border-radius: 6px; margin: 2px 0; }
+        .file-item:hover { background: rgba(34, 211, 238, 0.1); }
+        .file-item.active { 
+            background: rgba(34, 211, 238, 0.15); 
+            border-left: 3px solid #22d3ee; 
+        }
+        .file-item.unsaved::after {
+            content: '●';
+            color: #22d3ee;
+            margin-left: 4px;
+            font-size: 8px;
+        }
+        
+        /* AI Chat Bubbles */
+        .chat-bubble { 
+            max-width: 90%; padding: 12px 16px; border-radius: 12px; 
+            margin-bottom: 12px; animation: slideUp 0.3s ease-out; 
+            line-height: 1.6;
+        }
+        .chat-user { 
+            background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%); 
+            margin-left: auto; color: #0a0a0f; font-weight: 500;
+        }
+        .chat-ai { 
+            background: rgba(39, 39, 42, 0.8); 
+            border: 1px solid rgba(34, 211, 238, 0.2); 
+            color: #e4e4e7;
+        }
+        
+        /* Preset Cards */
+        .preset-card { 
+            transition: all 0.3s; 
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            background: rgba(39, 39, 42, 0.5);
+        }
+        .preset-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 30px rgba(34, 211, 238, 0.2); 
+            border-color: rgba(34, 211, 238, 0.5); 
+        }
+        .preset-card.active { 
+            border-color: #22d3ee; 
+            background: rgba(34, 211, 238, 0.15); 
+        }
+        
+        /* Model Selector */
+        .model-selector {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+        
+        /* Status Indicators */
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            display: inline-block; margin-right: 6px;
+        }
+        .status-online { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+        .status-offline { background: #ef4444; }
+        .status-connecting { background: #f59e0b; animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Toolbar */
+        .toolbar-btn { 
+            transition: all 0.2s; 
+            border-radius: 6px;
+            padding: 6px;
+        }
+        .toolbar-btn:hover { 
+            background: rgba(34, 211, 238, 0.2); 
+            color: #22d3ee; 
+            transform: translateY(-1px);
+        }
+        .toolbar-btn.active { 
+            background: rgba(34, 211, 238, 0.3); 
+            color: #22d3ee; 
+        }
+        
+        /* Workspace Tabs */
+        .workspace-tab { 
+            position: relative; 
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .workspace-tab:hover { color: #22d3ee; }
+        .workspace-tab.active { 
+            color: #22d3ee; 
+            border-bottom-color: #22d3ee;
+            background: rgba(34, 211, 238, 0.05);
+        }
+        
+        /* Toast Notifications */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px;
+            padding: 12px 20px; border-radius: 8px;
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            color: #fff; z-index: 1000;
+            animation: slideUp 0.3s ease-out;
+            backdrop-filter: blur(10px);
+        }
+        .toast.success { border-color: #22c55e; }
+        .toast.error { border-color: #ef4444; }
+        .toast.warning { border-color: #f59e0b; }
+        
+        /* Project Selector */
+        .project-card {
+            background: rgba(39, 39, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        .project-card:hover {
+            border-color: #22d3ee;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Ollama Specific */
+        .ollama-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        /* Auto-save indicator */
+        .save-indicator {
+            font-size: 11px;
+            color: #22c55e;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .save-indicator.show { opacity: 1; }
+        
+        /* Diff view */
+        .diff-added { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .diff-removed { background: rgba(239, 68, 68, 0.2); color: #fca5a5; text-decoration: line-through; }
+    </style>
+</head>
+<body class="bg-[#0a0a0f] text-gray-100 h-screen overflow-hidden selection:bg-cyan-500/30 selection:text-cyan-100">
+
+    <!-- Top Navigation -->
+    <nav class="glass h-14 flex items-center justify-between px-4 z-50 relative border-b border-white/5">
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center font-bold text-white shadow-lg shadow-cyan-500/20 text-lg">EM</div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg tracking-tight leading-none">Emmiee <span class="text-cyan-400">Makanaki</span></span>
+                    <span class="text-[10px] text-gray-500 uppercase tracking-wider">AI Studio</span>
+                </div>
+            </div>
+            
+            <div class="h-6 w-px bg-gray-800 mx-2"></div>
+            
+            <!-- Project Selector -->
+            <div class="relative group">
+                <button onclick="app.showProjectManager()" class="flex items-center gap-2 px-3 py-1.5 bg-gray-800/50 hover:bg-gray-800 rounded-lg transition text-sm border border-gray-700">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                    <span id="current-project-name" class="max-w-[120px] truncate">Default Project</span>
+                    <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex gap-1 text-sm">
+                <button onclick="app.newFile('code')" class="px-3 py-1.5 hover:bg-gray-800 rounded-lg transition flex items-center gap-2 text-gray-300 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    Code
+                </button>
+                <button onclick="app.newFile('document')" class="px-3 py-1.5 hover:bg-gray-800 rounded-lg transition flex items-center gap-2 text-gray-300 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Doc
+                </button>
+                <button onclick="document.getElementById('file-upload').click()" class="px-3 py-1.5 hover:bg-gray-800 rounded-lg transition flex items-center gap-2 text-gray-300 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    Upload
+                </button>
+                <input type="file" id="file-upload" class="hidden" multiple onchange="app.handleFileUpload(event)">
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <!-- Auto-save Status -->
+            <div class="save-indicator mr-2 flex items-center gap-1" id="save-indicator">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>Saved</span>
+            </div>
+
+            <!-- AI Status -->
+            <div id="ai-status-bar" class="flex items-center gap-2 px-3 py-1.5 bg-gray-800/50 rounded-lg border border-gray-700 text-xs">
+                <span id="ai-status-dot" class="status-dot status-offline"></span>
+                <span id="ai-provider-display" class="text-gray-400">No AI</span>
+                <button onclick="app.showModelSwitcher()" class="ml-2 text-cyan-400 hover:text-cyan-300">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+            </div>
+
+            <div id="ai-processing" class="hidden items-center gap-2 px-3 py-1.5 bg-cyan-500/20 rounded-lg text-xs text-cyan-300 border border-cyan-500/30">
+                <svg class="w-4 h-4 spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                Processing...
+            </div>
+            
+            <button onclick="app.toggleSettings()" class="p-2 hover:bg-gray-800 rounded-lg transition" title="Settings">
+                <svg class="w-5 h-5 text-gray-400 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex h-[calc(100vh-3.5rem)]">
+        <!-- Sidebar: File Explorer -->
+        <aside class="w-64 bg-[#0f0f12] border-r border-white/5 flex flex-col">
+            <div class="p-4 border-b border-white/5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Explorer</h3>
+                    <div class="flex gap-1">
+                        <button onclick="app.newFolder()" class="p-1 hover:bg-gray-800 rounded text-gray-500 hover:text-white" title="New Folder">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+                        </button>
+                        <button onclick="app.collapseAll()" class="p-1 hover:bg-gray-800 rounded text-gray-500 hover:text-white" title="Collapse All">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7m14-8l-7 7-7-7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <input type="text" placeholder="Search files..." oninput="app.searchFiles(this.value)" 
+                        class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500 transition text-gray-300 placeholder-gray-600">
+                    <svg class="w-4 h-4 text-gray-600 absolute right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+            
+            <!-- Project Stats -->
+            <div class="px-4 py-3 border-b border-white/5 bg-[#13131a]">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <div class="text-lg font-bold text-cyan-400" id="stat-files">0</div>
+                        <div class="text-[10px] text-gray-600 uppercase">Files</div>
+                    </div>
+                    <div>
+                        <div class="text-lg font-bold text-purple-400" id="stat-code">0</div>
+                        <div class="text-[10px] text-gray-600 uppercase">Code</div>
+                    </div>
+                    <div>
+                        <div class="text-lg font-bold text-yellow-400" id="stat-docs">0</div>
+                        <div class="text-[10px] text-gray-600 uppercase">Docs</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="file-tree" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Files populated by JS -->
+            </div>
+            
+            <div class="p-4 border-t border-white/5">
+                <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
+                    <span id="file-count">0 files</span>
+                    <span id="storage-used">0 MB</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-1.5 mb-3 overflow-hidden">
+                    <div id="storage-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <button onclick="app.exportProject()" class="w-full py-2 text-xs bg-gray-800 hover:bg-gray-700 rounded-lg transition flex items-center justify-center gap-2 text-gray-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    Export Project
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Editor Area -->
+        <main class="flex-1 flex flex-col min-w-0 bg-[#0a0a0f]">
+            <!-- Workspace Mode Tabs -->
+            <div class="flex bg-[#13131a] border-b border-white/5 items-center">
+                <div class="flex-1 flex overflow-x-auto" id="tabs">
+                    <!-- Tabs populated by JS -->
+                </div>
+                <div class="flex items-center px-2 border-l border-white/5 bg-[#0f0f12]">
+                    <button onclick="app.setWorkspaceMode('editor')" id="mode-editor" class="workspace-tab active px-4 py-3 text-sm font-medium text-gray-400 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Editor
+                    </button>
+                    <button onclick="app.setWorkspaceMode('split')" id="mode-split" class="workspace-tab px-4 py-3 text-sm font-medium text-gray-400 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                        Split
+                    </button>
+                    <button onclick="app.setWorkspaceMode('preview')" id="mode-preview" class="workspace-tab px-4 py-3 text-sm font-medium text-gray-400 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Editor Content Area -->
+            <div class="flex-1 flex overflow-hidden" id="workspace-container">
+                <!-- Editor Pane -->
+                <div id="editor-pane" class="flex-1 flex flex-col min-w-0">
+                    <!-- Editor Toolbar -->
+                    <div class="flex items-center justify-between px-4 py-2 bg-[#13131a] border-b border-white/5 text-xs">
+                        <div class="flex items-center gap-4 text-gray-500">
+                            <span id="cursor-pos" class="font-mono">Ln 1, Col 1</span>
+                            <span id="doc-type" class="px-2 py-0.5 bg-gray-800 rounded text-gray-400">Plain Text</span>
+                            <span id="file-size">0 B</span>
+                            <span id="word-count">0 words</span>
+                        </div>
+                        <div class="flex gap-2 items-center">
+                            <!-- Document Toolbar -->
+                            <div id="doc-toolbar" class="hidden flex gap-1 mr-4 pr-4 border-r border-gray-800">
+                                <button onclick="app.docFormat('bold')" class="toolbar-btn" title="Bold (Ctrl+B)">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h8a4 4 0 100-8H6v8zm0 0h10a4 4 0 110 8H6v-8z"></path></svg>
+                                </button>
+                                <button onclick="app.docFormat('italic')" class="toolbar-btn" title="Italic (Ctrl+I)">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                </button>
+                                <button onclick="app.docFormat('heading')" class="toolbar-btn" title="Heading">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                                </button>
+                                <button onclick="app.docFormat('list')" class="toolbar-btn" title="List">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                                </button>
+                                <button onclick="app.docFormat('quote')" class="toolbar-btn" title="Quote">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                                </button>
+                                <div class="w-px h-4 bg-gray-700 mx-1"></div>
+                                <button onclick="app.docFormat('link')" class="toolbar-btn" title="Link">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                </button>
+                                <button onclick="app.docFormat('image')" class="toolbar-btn" title="Image">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </button>
+                            </div>
+                            
+                            <select id="language-select" onchange="app.setLanguage(this.value)" 
+                                class="bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-cyan-500 text-gray-300">
+                                <option value="plaintext">Plain Text</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="typescript">TypeScript</option>
+                                <option value="python">Python</option>
+                                <option value="html">HTML</option>
+                                <option value="css">CSS</option>
+                                <option value="json">JSON</option>
+                                <option value="markdown">Markdown</option>
+                                <option value="jsx">JSX</option>
+                                <option value="tsx">TSX</option>
+                                <option value="sql">SQL</option>
+                                <option value="rust">Rust</option>
+                                <option value="go">Go</option>
+                                <option value="document">Document</option>
+                            </select>
+                            
+                            <button onclick="app.formatCode()" class="toolbar-btn" title="Format Code">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                            </button>
+                            <button onclick="app.downloadFile()" class="toolbar-btn" title="Download">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Code Editor -->
+                    <div id="code-editor-container" class="flex-1 relative editor-container bg-[#0a0a0f]">
+                        <pre id="code-highlight" class="editor-layer"><code class="language-plaintext" id="code-content"></code></pre>
+                        <textarea id="code-input" class="editor-layer" spellcheck="false" 
+                            oninput="app.handleInput(this.value)" 
+                            onkeydown="app.handleKeydown(event)" 
+                            onscroll="app.syncScroll()"
+                            onblur="app.markUnsaved()"></textarea>
+                    </div>
+                    
+                    <!-- Document Editor -->
+                    <div id="document-editor-container" class="hidden flex-1 bg-[#0a0a0f] overflow-auto">
+                        <div id="document-editor" class="document-editor max-w-3xl mx-auto p-8 min-h-full bg-[#13131a] shadow-2xl outline-none" 
+                            contenteditable="true" 
+                            oninput="app.handleDocInput(this.innerHTML)"
+                            onblur="app.markUnsaved()"></div>
+                    </div>
+                </div>
+
+                <!-- Horizontal Resizer -->
+                <div id="preview-resizer" class="hidden resizer-horizontal"></div>
+
+                <!-- Preview Pane -->
+                <div id="preview-pane" class="hidden w-1/2 bg-[#fafafa] flex flex-col">
+                    <div class="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200 text-xs">
+                        <span class="font-medium text-gray-600 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            Live Preview
+                        </span>
+                        <div class="flex gap-1">
+                            <button onclick="app.setPreviewMode('desktop')" class="p-1.5 hover:bg-gray-100 rounded transition" title="Desktop">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </button>
+                            <button onclick="app.setPreviewMode('tablet')" class="p-1.5 hover:bg-gray-100 rounded transition" title="Tablet">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            </button>
+                            <button onclick="app.setPreviewMode('mobile')" class="p-1.5 hover:bg-gray-100 rounded transition" title="Mobile">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            </button>
+                            <div class="w-px h-4 bg-gray-300 mx-1"></div>
+                            <button onclick="app.refreshPreview()" class="p-1.5 hover:bg-gray-100 rounded transition" title="Refresh">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            </button>
+                            <button onclick="app.openPreviewExternal()" class="p-1.5 hover:bg-gray-100 rounded transition" title="Open in New Tab">
+                                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="preview-content" class="flex-1 overflow-auto bg-white">
+                        <!-- Preview content injected here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Resizer -->
+        <div class="resizer" id="resizer"></div>
+
+        <!-- AI Assistant Panel -->
+        <div id="ai-pane" class="w-96 bg-[#0f0f12] border-l border-white/5 flex flex-col">
+            <!-- AI Header -->
+            <div class="p-4 border-b border-white/5 bg-[#13131a]">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold flex items-center gap-2 text-cyan-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        AI Assistant
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="app.exportChat()" class="p-1.5 hover:bg-gray-800 rounded-lg text-gray-500 hover:text-white transition" title="Export Chat">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        </button>
+                        <button onclick="app.clearChat()" class="p-1.5 hover:bg-gray-800 rounded-lg text-gray-500 hover:text-red-400 transition" title="Clear Chat">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Model Quick Switcher -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-500 uppercase tracking-wider">Active Model</span>
+                        <button onclick="app.showModelSwitcher()" class="text-xs text-cyan-400 hover:text-cyan-300">Change</button>
+                    </div>
+                    <div id="active-model-display" class="model-selector rounded-lg px-3 py-2 text-sm flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                            <span class="font-medium text-gray-200" id="current-model-name">Demo Mode</span>
+                        </div>
+                        <span class="text-xs text-gray-500" id="current-provider-name">No API</span>
+                    </div>
+                </div>
+                
+                <!-- AI Presets -->
+                <div class="space-y-2">
+                    <label class="text-xs text-gray-500 uppercase tracking-wider">Response Style</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="app.setPreset('code')" id="preset-code" class="preset-card active p-2.5 rounded-lg text-xs text-left">
+                            <div class="font-semibold text-cyan-300 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                Code Expert
+                            </div>
+                            <div class="text-gray-500 mt-1 text-[10px]">Technical & precise</div>
+                        </button>
+                        <button onclick="app.setPreset('explain')" id="preset-explain" class="preset-card p-2.5 rounded-lg text-xs text-left">
+                            <div class="font-semibold text-green-300 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                Explainer
+                            </div>
+                            <div class="text-gray-500 mt-1 text-[10px]">Simple & clear</div>
+                        </button>
+                        <button onclick="app.setPreset('review')" id="preset-review" class="preset-card p-2.5 rounded-lg text-xs text-left">
+                            <div class="font-semibold text-orange-300 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                                Code Review
+                            </div>
+                            <div class="text-gray-500 mt-1 text-[10px]">Critical analysis</div>
+                        </button>
+                        <button onclick="app.setPreset('creative')" id="preset-creative" class="preset-card p-2.5 rounded-lg text-xs text-left">
+                            <div class="font-semibold text-pink-300 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                                Creative
+                            </div>
+                            <div class="text-gray-500 mt-1 text-[10px]">Brainstorming</div>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Context Memory -->
+                <div class="mt-4 p-3 bg-[#0a0a0f] rounded-lg border border-gray-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-500">Context Memory</span>
+                        <button onclick="app.clearContext()" class="text-[10px] text-cyan-400 hover:text-cyan-300">Clear</button>
+                    </div>
+                    <div class="text-[11px] text-gray-600 truncate" id="context-info">No context loaded</div>
+                    <div class="flex gap-1 mt-2 flex-wrap" id="context-tags"></div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#0f0f12]">
+                <div class="chat-bubble chat-ai text-sm">
+                    <p class="mb-2 font-medium text-cyan-400">👋 Welcome to Emmiee Makanaki!</p>
+                    <p class="text-gray-400 leading-relaxed">I'm your AI coding assistant. I remember your projects, settings, and context across sessions. Configure your AI provider in settings to get started.</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="px-4 py-3 border-t border-white/5 bg-[#13131a] flex gap-2 overflow-x-auto">
+                <button onclick="app.quickAction('explain')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-full text-xs whitespace-nowrap transition text-gray-300 border border-gray-700 hover:border-cyan-500/50">Explain</button>
+                <button onclick="app.quickAction('fix')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-full text-xs whitespace-nowrap transition text-gray-300 border border-gray-700 hover:border-cyan-500/50">Fix</button>
+                <button onclick="app.quickAction('optimize')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-full text-xs whitespace-nowrap transition text-gray-300 border border-gray-700 hover:border-cyan-500/50">Optimize</button>
+                <button onclick="app.quickAction('document')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-full text-xs whitespace-nowrap transition text-gray-300 border border-gray-700 hover:border-cyan-500/50">Document</button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 border-t border-white/5 bg-[#13131a]">
+                <div class="relative">
+                    <textarea id="ai-input" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 pr-10 text-sm resize-none focus:outline-none focus:border-cyan-500 transition text-gray-300 placeholder-gray-600" rows="3" placeholder="Ask me anything about your code..." onkeydown="app.handleAIKeydown(event)"></textarea>
+                    <button onclick="app.sendMessage()" class="absolute bottom-2 right-2 p-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-md transition text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </button>
+                </div>
+                <div class="flex justify-between mt-2 text-[11px] text-gray-600">
+                    <span>Enter to send • Shift+Enter for new line</span>
+                    <span id="token-count">0 tokens</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="glass w-full max-w-3xl rounded-2xl p-6 m-4 animate-slide-in max-h-[90vh] overflow-y-auto border border-white/10">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Settings</h2>
+                    <p class="text-sm text-gray-500 mt-1">Configure your AI providers and editor preferences</p>
+                </div>
+                <button onclick="app.toggleSettings()" class="p-2 hover:bg-gray-800 rounded-lg transition">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <!-- AI Configuration -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            AI Provider Configuration
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-500">Save API Keys</span>
+                            <input type="checkbox" id="remember-api" checked class="rounded bg-gray-800 border-gray-700 text-cyan-500 focus:ring-cyan-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Provider Tabs -->
+                    <div class="flex gap-2 border-b border-gray-800 pb-2">
+                        <button onclick="app.switchProviderTab('ollama')" id="tab-ollama" class="provider-tab px-4 py-2 text-sm font-medium text-cyan-400 border-b-2 border-cyan-400 transition">Ollama</button>
+                        <button onclick="app.switchProviderTab('openai')" id="tab-openai" class="provider-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-300 transition">OpenAI</button>
+                        <button onclick="app.switchProviderTab('anthropic')" id="tab-anthropic" class="provider-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-300 transition">Anthropic</button>
+                        <button onclick="app.switchProviderTab('google')" id="tab-google" class="provider-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-300 transition">Google</button>
+                        <button onclick="app.switchProviderTab('custom')" id="tab-custom" class="provider-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-300 transition">Custom</button>
+                    </div>
+
+                    <!-- Ollama Settings -->
+                    <div id="settings-ollama" class="provider-settings space-y-4">
+                        <div class="bg-cyan-950/30 border border-cyan-500/30 rounded-lg p-4">
+                            <div class="flex items-start gap-3">
+                                <svg class="w-5 h-5 text-cyan-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <div>
+                                    <h4 class="font-medium text-cyan-400 mb-1">Local Ollama Setup</h4>
+                                    <p class="text-sm text-gray-400">Make sure Ollama is running locally. Default URL: http://localhost:11434</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Ollama URL</label>
+                                <input type="text" id="ollama-url" value="http://localhost:11434" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Model</label>
+                                <select id="ollama-model" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                                    <option value="codellama">CodeLlama</option>
+                                    <option value="llama2">Llama 2</option>
+                                    <option value="mistral">Mistral</option>
+                                    <option value="deepseek-coder">DeepSeek Coder</option>
+                                    <option value="starcoder">StarCoder</option>
+                                    <option value="custom">Custom Model</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="app.refreshOllamaModels()" class="text-sm text-cyan-400 hover:text-cyan-300 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Refresh Model List
+                        </button>
+                    </div>
+
+                    <!-- OpenAI Settings -->
+                    <div id="settings-openai" class="provider-settings hidden space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">API Key</label>
+                            <div class="relative">
+                                <input type="password" id="openai-key" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300" placeholder="sk-...">
+                                <button onclick="app.toggleKeyVisibility('openai-key')" class="absolute right-3 top-2.5 text-gray-500 hover:text-white">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Model</label>
+                            <select id="openai-model" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                                <option value="gpt-4">GPT-4</option>
+                                <option value="gpt-4-turbo-preview">GPT-4 Turbo</option>
+                                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                <option value="gpt-3.5-turbo-16k">GPT-3.5 Turbo 16K</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Anthropic Settings -->
+                    <div id="settings-anthropic" class="provider-settings hidden space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">API Key</label>
+                            <div class="relative">
+                                <input type="password" id="anthropic-key" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300" placeholder="sk-ant-...">
+                                <button onclick="app.toggleKeyVisibility('anthropic-key')" class="absolute right-3 top-2.5 text-gray-500 hover:text-white">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Model</label>
+                            <select id="anthropic-model" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                                <option value="claude-3-opus-20240229">Claude 3 Opus</option>
+                                <option value="claude-3-sonnet-20240229">Claude 3 Sonnet</option>
+                                <option value="claude-3-haiku-20240307">Claude 3 Haiku</option>
+                                <option value="claude-2.1">Claude 2.1</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Google Settings -->
+                    <div id="settings-google" class="provider-settings hidden space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">API Key</label>
+                            <div class="relative">
+                                <input type="password" id="google-key" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300" placeholder="AIza...">
+                                <button onclick="app.toggleKeyVisibility('google-key')" class="absolute right-3 top-2.5 text-gray-500 hover:text-white">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Model</label>
+                            <select id="google-model" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                                <option value="gemini-pro">Gemini Pro</option>
+                                <option value="gemini-ultra">Gemini Ultra</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Custom Settings -->
+                    <div id="settings-custom" class="provider-settings hidden space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Base URL</label>
+                            <input type="text" id="custom-url" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300" placeholder="https://api.example.com/v1">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">API Key</label>
+                            <div class="relative">
+                                <input type="password" id="custom-key" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none font-mono text-sm text-gray-300" placeholder="Enter API key">
+                                <button onclick="app.toggleKeyVisibility('custom-key')" class="absolute right-3 top-2.5 text-gray-500 hover:text-white">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Model Name</label>
+                            <input type="text" id="custom-model" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300" placeholder="model-name">
+                        </div>
+                    </div>
+
+                    <!-- Common Settings -->
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-800">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Temperature (0-2)</label>
+                            <input type="number" id="ai-temperature" min="0" max="2" step="0.1" value="0.7" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Max Tokens</label>
+                            <input type="number" id="ai-max-tokens" min="100" max="8000" step="100" value="2000" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                        </div>
+                    </div>
+
+                    <!-- Test Connection -->
+                    <button onclick="app.testConnection()" class="w-full py-2.5 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm transition flex items-center justify-center gap-2 text-gray-300 border border-gray-700 hover:border-cyan-500/50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Test Connection
+                    </button>
+                </div>
+
+                <!-- Editor Settings -->
+                <div class="space-y-4 pt-4 border-t border-gray-800">
+                    <h3 class="text-sm font-semibold text-cyan-400 uppercase tracking-wider">Editor Preferences</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Theme</label>
+                            <select id="editor-theme" class="w-full bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                                <option value="dark">Dark (Default)</option>
+                                <option value="darker">Darker</option>
+                                <option value="midnight">Midnight</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Font Size</label>
+                            <input type="range" min="10" max="20" value="14" class="w-full accent-cyan-500 mt-2" oninput="app.setFontSize(this.value)">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="auto-save" checked class="rounded bg-gray-800 border-gray-700 text-cyan-500 focus:ring-cyan-500">
+                        <label for="auto-save" class="text-sm text-gray-300">Auto-save files</label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="auto-restore" checked class="rounded bg-gray-800 border-gray-700 text-cyan-500 focus:ring-cyan-500">
+                        <label for="auto-restore" class="text-sm text-gray-300">Restore session on startup</label>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-800">
+                    <button onclick="app.toggleSettings()" class="px-4 py-2 text-gray-400 hover:text-white transition">Cancel</button>
+                    <button onclick="app.saveSettings()" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg font-medium transition text-white shadow-lg shadow-cyan-500/25">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Manager Modal -->
+    <div id="project-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="glass w-full max-w-2xl rounded-2xl p-6 m-4 animate-slide-in border border-white/10">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Project Manager</h2>
+                    <p class="text-sm text-gray-500 mt-1">Manage your workspaces</p>
+                </div>
+                <button onclick="app.hideProjectManager()" class="p-2 hover:bg-gray-800 rounded-lg transition">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex gap-2">
+                    <input type="text" id="new-project-name" placeholder="New project name..." class="flex-1 bg-[#0a0a0f] border border-gray-800 rounded-lg px-3 py-2 focus:border-cyan-500 focus:outline-none text-sm text-gray-300">
+                    <button onclick="app.createProject()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-sm font-medium transition text-white">Create</button>
+                </div>
+
+                <div id="projects-list" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Projects populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Switcher Modal -->
+    <div id="model-switcher-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="glass w-full max-w-md rounded-2xl p-6 m-4 animate-slide-in border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Switch AI Model</h3>
+                <button onclick="app.hideModelSwitcher()" class="p-2 hover:bg-gray-800 rounded-lg transition">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="space-y-2" id="model-list">
+                <!-- Models populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        class EmmieeMakanaki {
+            constructor() {
+                this.projects = [];
+                this.currentProject = null;
+                this.files = [];
+                this.activeFile = null;
+                this.currentPreset = 'code';
+                this.workspaceMode = 'editor';
+                this.previewMode = 'desktop';
+                this.settings = this.loadSettings();
+                this.chatHistory = [];
+                this.contextMemory = [];
+                this.unsavedChanges = new Set();
+                this.autoSaveInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.setupResizers();
+                this.loadProjects();
+                this.restoreSession();
+                this.setupAutoSave();
+                this.setupKeyboardShortcuts();
+                this.updateAIStatus();
+                
+                // Check for URL params (shared projects)
+                this.checkSharedProject();
+                
+                // Setup beforeunload warning
+                window.addEventListener('beforeunload', (e) => {
+                    if (this.unsavedChanges.size > 0) {
+                        e.preventDefault();
+                        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+                    }
+                });
+            }
+
+            // Project Management
+            loadProjects() {
+                const saved = localStorage.getItem('em-projects');
+                if (saved) {
+                    this.projects = JSON.parse(saved);
+                }
+                
+                // Load last active project
+                const lastProject = localStorage.getItem('em-current-project');
+                if (lastProject) {
+                    this.loadProject(lastProject);
+                } else {
+                    this.createDefaultProject();
+                }
+            }
+
+            createDefaultProject() {
+                const defaultProject = {
+                    id: 'default-' + Date.now(),
+                    name: 'Default Project',
+                    created: new Date().toISOString(),
+                    modified: new Date().toISOString(),
+                    files: []
+                };
+                this.projects.push(defaultProject);
+                this.currentProject = defaultProject.id;
+                this.saveProjects();
+                this.newFile('code', 'welcome.js');
+            }
+
+            createProject() {
+                const nameInput = document.getElementById('new-project-name');
+                const name = nameInput.value.trim();
+                if (!name) return;
+
+                const project = {
+                    id: 'proj-' + Date.now(),
+                    name: name,
+                    created: new Date().toISOString(),
+                    modified: new Date().toISOString(),
+                    files: []
+                };
+                
+                this.projects.push(project);
+                this.saveProjects();
+                this.switchProject(project.id);
+                nameInput.value = '';
+                this.updateProjectsList();
+                this.showToast('Project created successfully', 'success');
+            }
+
+            switchProject(projectId) {
+                // Save current project first
+                this.saveCurrentProject();
+                
+                this.currentProject = projectId;
+                localStorage.setItem('em-current-project', projectId);
+                
+                const project = this.projects.find(p => p.id === projectId);
+                if (project) {
+                    this.files = project.files || [];
+                    this.activeFile = null;
+                    document.getElementById('current-project-name').textContent = project.name;
+                    
+                    if (this.files.length > 0) {
+                        this.switchFile(this.files[0].id);
+                    } else {
+                        this.newFile('code');
+                    }
+                    
+                    this.updateFileTree();
+                    this.updateTabs();
+                    this.showToast(`Switched to ${project.name}`, 'success');
+                }
+                
+                this.hideProjectManager();
+            }
+
+            saveCurrentProject() {
+                if (!this.currentProject) return;
+                
+                const project = this.projects.find(p => p.id === this.currentProject);
+                if (project) {
+                    // Update active file content
+                    if (this.activeFile) {
+                        this.updateActiveFileContent();
+                    }
+                    project.files = this.files;
+                    project.modified = new Date().toISOString();
+                    this.saveProjects();
+                }
+            }
+
+            saveProjects() {
+                localStorage.setItem('em-projects', JSON.stringify(this.projects));
+            }
+
+            loadProject(projectId) {
+                this.currentProject = projectId;
+                const project = this.projects.find(p => p.id === projectId);
+                if (project) {
+                    this.files = project.files || [];
+                    document.getElementById('current-project-name').textContent = project.name;
+                    if (this.files.length > 0) {
+                        this.switchFile(this.files[0].id);
+                    }
+                }
+            }
+
+            showProjectManager() {
+                this.updateProjectsList();
+                document.getElementById('project-modal').classList.remove('hidden');
+            }
+
+            hideProjectManager() {
+                document.getElementById('project-modal').classList.add('hidden');
+            }
+
+            updateProjectsList() {
+                const container = document.getElementById('projects-list');
+                container.innerHTML = this.projects.map(p => `
+                    <div class="project-card p-3 rounded-lg flex items-center justify-between cursor-pointer ${p.id === this.currentProject ? 'border-cyan-500/50 bg-cyan-950/20' : ''}" onclick="app.switchProject('${p.id}')">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-200">${p.name}</div>
+                                <div class="text-xs text-gray-500">${p.files?.length || 0} files • ${this.formatDate(p.modified)}</div>
+                            </div>
+                        </div>
+                        ${p.id === this.currentProject ? '<span class="text-xs text-cyan-400 font-medium">Active</span>' : ''}
+                    </div>
+                `).join('');
+            }
+
+            exportProject() {
+                const project = this.projects.find(p => p.id === this.currentProject);
+                if (!project) return;
+
+                const exportData = {
+                    name: project.name,
+                    exported: new Date().toISOString(),
+                    files: this.files.map(f => ({
+                        name: f.name,
+                        content: f.content,
+                        language: f.language,
+                        type: f.type
+                    }))
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${project.name.replace(/\s+/g, '_')}_export.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.showToast('Project exported successfully', 'success');
+            }
+
+            // Session Restoration
+            restoreSession() {
+                if (!this.settings.autoRestore) return;
+                
+                // Restore workspace mode
+                const savedMode = localStorage.getItem('em-workspace-mode');
+                if (savedMode) {
+                    this.setWorkspaceMode(savedMode);
+                }
+                
+                // Restore chat history
+                const savedChat = localStorage.getItem('em-chat-history');
+                if (savedChat) {
+                    this.chatHistory = JSON.parse(savedChat);
+                    this.renderChatHistory();
+                }
+                
+                // Restore context
+                const savedContext = localStorage.getItem('em-context');
+                if (savedContext) {
+                    this.contextMemory = JSON.parse(savedContext);
+                    this.updateContextDisplay();
+                }
+            }
+
+            saveSession() {
+                localStorage.setItem('em-workspace-mode', this.workspaceMode);
+                localStorage.setItem('em-chat-history', JSON.stringify(this.chatHistory.slice(-50)));
+                localStorage.setItem('em-context', JSON.stringify(this.contextMemory));
+            }
+
+            // File Management
+            newFile(type = 'code', name = null) {
+                const timestamp = Date.now();
+                const defaultName = type === 'document' ? 'untitled.md' : 
+                                   type === 'code' ? 'script.js' : 'file.txt';
+                const fileName = name || defaultName;
+                
+                const file = {
+                    id: 'file-' + timestamp,
+                    name: fileName,
+                    content: type === 'document' ? '<h1>Untitled Document</h1><p>Start writing...</p>' : '',
+                    language: type === 'document' ? 'markdown' : this.detectLanguage(fileName),
+                    type: type,
+                    size: 0,
+                    wordCount: 0,
+                    created: new Date().toISOString(),
+                    modified: new Date().toISOString()
+                };
+                
+                this.files.push(file);
+                this.switchFile(file.id);
+                this.updateFileTree();
+                this.saveCurrentProject();
+                this.updateWorkspaceStats();
+                
+                this.showToast(`Created ${fileName}`, 'success');
+            }
+
+            handleFileUpload(event) {
+                const uploadedFiles = Array.from(event.target.files);
+                let processedCount = 0;
+                
+                uploadedFiles.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const type = this.detectType(file.name);
+                        const newFile = {
+                            id: 'file-' + Date.now() + Math.random(),
+                            name: file.name,
+                            content: e.target.result,
+                            language: this.detectLanguage(file.name),
+                            type: type,
+                            size: file.size,
+                            wordCount: type === 'document' ? this.countWords(e.target.result) : 0,
+                            created: new Date().toISOString(),
+                            modified: new Date().toISOString(),
+                            blob: (file.type.startsWith('image/') || file.type.startsWith('video/')) ? 
+                                  URL.createObjectURL(file) : null
+                        };
+                        
+                        this.files.push(newFile);
+                        processedCount++;
+                        
+                        if (processedCount === uploadedFiles.length) {
+                            this.switchFile(newFile.id);
+                            this.updateFileTree();
+                            this.saveCurrentProject();
+                            this.updateWorkspaceStats();
+                            this.showToast(`Uploaded ${uploadedFiles.length} file(s)`, 'success');
+                        }
+                    };
+                    
+                    if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                        reader.readAsDataURL(file);
+                    } else {
+                        reader.readAsText(file);
+                    }
+                });
+                
+                event.target.value = '';
+            }
+
+            detectLanguage(filename) {
+                const ext = filename.split('.').pop().toLowerCase();
+                const map = {
+                    'js': 'javascript', 'jsx': 'jsx', 'ts': 'typescript', 'tsx': 'tsx',
+                    'py': 'python', 'html': 'html', 'htm': 'html', 'css': 'css', 
+                    'json': 'json', 'md': 'markdown', 'txt': 'plaintext',
+                    'sql': 'sql', 'rs': 'rust', 'go': 'go', 'java': 'java',
+                    'cpp': 'cpp', 'c': 'c', 'php': 'php', 'rb': 'ruby'
+                };
+                return map[ext] || 'plaintext';
+            }
+
+            detectType(filename) {
+                const ext = filename.split('.').pop().toLowerCase();
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) return 'image';
+                if (['mp4', 'webm', 'mov', 'avi', 'mkv', 'flv'].includes(ext)) return 'video';
+                if (['md', 'txt', 'rtf', 'doc', 'docx', 'odt'].includes(ext)) return 'document';
+                return 'code';
+            }
+
+            switchFile(id) {
+                // Save current file before switching
+                if (this.activeFile) {
+                    this.updateActiveFileContent();
+                }
+                
+                const file = this.files.find(f => f.id === id);
+                if (!file) return;
+                
+                this.activeFile = id;
+                this.unsavedChanges.delete(id);
+                
+                // Update UI based on file type
+                if (file.type === 'image' || file.type === 'video') {
+                    this.showMedia(file);
+                } else if (file.type === 'document') {
+                    this.showDocumentEditor(file);
+                } else {
+                    this.showCodeEditor(file);
+                }
+                
+                this.updateAIContext(file);
+                this.updateTabs();
+                this.updateFileTree();
+                this.updateStats();
+                this.refreshPreview();
+            }
+
+            updateActiveFileContent() {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (!file) return;
+                
+                if (file.type === 'document') {
+                    file.content = document.getElementById('document-editor').innerHTML;
+                    file.wordCount = this.countWords(file.content);
+                } else {
+                    file.content = document.getElementById('code-input').value;
+                }
+                
+                file.size = new Blob([file.content]).size;
+                file.modified = new Date().toISOString();
+            }
+
+            showCodeEditor(file) {
+                document.getElementById('code-editor-container').classList.remove('hidden');
+                document.getElementById('document-editor-container').classList.add('hidden');
+                document.getElementById('doc-toolbar').classList.add('hidden');
+                
+                const input = document.getElementById('code-input');
+                input.value = file.content;
+                this.handleInput(file.content);
+                
+                document.getElementById('language-select').value = file.language;
+                this.updateHighlight(file.language);
+            }
+
+            showDocumentEditor(file) {
+                document.getElementById('code-editor-container').classList.add('hidden');
+                document.getElementById('document-editor-container').classList.remove('hidden');
+                document.getElementById('doc-toolbar').classList.remove('hidden');
+                
+                const editor = document.getElementById('document-editor');
+                editor.innerHTML = file.content;
+                
+                document.getElementById('language-select').value = 'document';
+            }
+
+            // Document Editing
+            docFormat(command) {
+                document.execCommand('styleWithCSS', false, true);
+                
+                switch(command) {
+                    case 'bold':
+                        document.execCommand('bold');
+                        break;
+                    case 'italic':
+                        document.execCommand('italic');
+                        break;
+                    case 'heading':
+                        document.execCommand('formatBlock', false, 'H2');
+                        break;
+                    case 'list':
+                        document.execCommand('insertUnorderedList');
+                        break;
+                    case 'quote':
+                        document.execCommand('formatBlock', false, 'BLOCKQUOTE');
+                        break;
+                    case 'link':
+                        const url = prompt('Enter URL:');
+                        if (url) document.execCommand('createLink', false, url);
+                        break;
+                    case 'image':
+                        const imgUrl = prompt('Enter image URL:');
+                        if (imgUrl) document.execCommand('insertImage', false, imgUrl);
+                        break;
+                }
+                
+                this.handleDocInput(document.getElementById('document-editor').innerHTML);
+            }
+
+            handleDocInput(html) {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (file) {
+                    file.content = html;
+                    file.wordCount = this.countWords(html);
+                    file.modified = new Date().toISOString();
+                    this.markUnsaved();
+                }
+                
+                this.updateStats();
+                
+                if (this.workspaceMode === 'split' || this.workspaceMode === 'preview') {
+                    this.refreshPreview();
+                }
+            }
+
+            countWords(html) {
+                const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                return text ? text.split(' ').length : 0;
+            }
+
+            // Workspace Modes
+            setWorkspaceMode(mode) {
+                this.workspaceMode = mode;
+                localStorage.setItem('em-workspace-mode', mode);
+                
+                document.querySelectorAll('.workspace-tab').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(`mode-${mode}`).classList.add('active');
+                
+                const container = document.getElementById('workspace-container');
+                const editorPane = document.getElementById('editor-pane');
+                const previewPane = document.getElementById('preview-pane');
+                const resizer = document.getElementById('preview-resizer');
+                
+                switch(mode) {
+                    case 'editor':
+                        editorPane.classList.remove('hidden');
+                        editorPane.style.width = '100%';
+                        previewPane.classList.add('hidden');
+                        resizer.classList.add('hidden');
+                        break;
+                    case 'split':
+                        editorPane.classList.remove('hidden');
+                        editorPane.style.width = '50%';
+                        previewPane.classList.remove('hidden');
+                        previewPane.style.width = '50%';
+                        resizer.classList.remove('hidden');
+                        this.refreshPreview();
+                        break;
+                    case 'preview':
+                        editorPane.classList.add('hidden');
+                        previewPane.classList.remove('hidden');
+                        previewPane.style.width = '100%';
+                        resizer.classList.add('hidden');
+                        this.refreshPreview();
+                        break;
+                }
+            }
+
+            refreshPreview() {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (!file) return;
+                
+                const previewContent = document.getElementById('preview-content');
+                const cleanContent = DOMPurify.sanitize(file.content);
+                
+                if (file.type === 'document' || file.language === 'markdown') {
+                    let mdContent = file.type === 'document' ? this.htmlToMarkdown(file.content) : file.content;
+                    const html = marked.parse(mdContent);
+                    previewContent.innerHTML = `<div class="prose prose-invert max-w-none p-8 bg-white text-gray-900">${html}</div>`;
+                } else if (file.language === 'html') {
+                    previewContent.innerHTML = `<iframe class="w-full h-full border-none" srcdoc="${cleanContent.replace(/"/g, '&quot;')}"></iframe>`;
+                } else {
+                    const highlighted = Prism.highlight(file.content, Prism.languages[this.getPrismLang(file.language)] || Prism.languages.plaintext, this.getPrismLang(file.language));
+                    previewContent.innerHTML = `<pre class="p-4 bg-[#0a0a0f] text-gray-300 overflow-auto"><code class="language-${this.getPrismLang(file.language)}">${highlighted}</code></pre>`;
+                }
+            }
+
+            htmlToMarkdown(html) {
+                // Simple HTML to Markdown conversion
+                return html
+                    .replace(/<h1>/g, '# ').replace(/<\/h1>/g, '\n\n')
+                    .replace(/<h2>/g, '## ').replace(/<\/h2>/g, '\n\n')
+                    .replace(/<h3>/g, '### ').replace(/<\/h3>/g, '\n\n')
+                    .replace(/<p>/g, '').replace(/<\/p>/g, '\n\n')
+                    .replace(/<strong>/g, '**').replace(/<\/strong>/g, '**')
+                    .replace(/<em>/g, '*').replace(/<\/em>/g, '*')
+                    .replace(/<blockquote>/g, '> ').replace(/<\/blockquote>/g, '\n\n')
+                    .replace(/<ul>/g, '').replace(/<\/ul>/g, '\n')
+                    .replace(/<ol>/g, '').replace(/<\/ol>/g, '\n')
+                    .replace(/<li>/g, '- ').replace(/<\/li>/g, '\n')
+                    .replace(/<br>/g, '\n')
+                    .replace(/<[^>]*>/g, '');
+            }
+
+            setPreviewMode(mode) {
+                this.previewMode = mode;
+                const previewPane = document.getElementById('preview-pane');
+                
+                if (mode === 'mobile') {
+                    previewPane.style.maxWidth = '375px';
+                    previewPane.style.margin = '0 auto';
+                } else if (mode === 'tablet') {
+                    previewPane.style.maxWidth = '768px';
+                    previewPane.style.margin = '0 auto';
+                } else {
+                    previewPane.style.maxWidth = 'none';
+                    previewPane.style.margin = '0';
+                }
+            }
+
+            openPreviewExternal() {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (!file) return;
+                
+                const blob = new Blob([file.content], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                window.open(url, '_blank');
+            }
+
+            // Editor Core
+            handleInput(value) {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (file) {
+                    file.content = value;
+                    file.size = new Blob([value]).size;
+                    file.wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+                    file.modified = new Date().toISOString();
+                    this.markUnsaved();
+                }
+                
+                const highlighted = Prism.highlight(value, Prism.languages[this.getPrismLang(file?.language)] || Prism.languages.plaintext, this.getPrismLang(file?.language));
+                document.getElementById('code-content').innerHTML = highlighted;
+                
+                this.updateStats();
+                
+                if ((this.workspaceMode === 'split' || this.workspaceMode === 'preview') && 
+                    (file?.language === 'html' || file?.language === 'markdown')) {
+                    this.refreshPreview();
+                }
+            }
+
+            getPrismLang(lang) {
+                const map = { 
+                    'plaintext': 'text', 'python': 'python', 'javascript': 'javascript', 
+                    'typescript': 'typescript', 'html': 'html', 'css': 'css', 
+                    'json': 'json', 'markdown': 'markdown', 'jsx': 'jsx', 'tsx': 'tsx',
+                    'sql': 'sql', 'rust': 'rust', 'go': 'go'
+                };
+                return map[lang] || 'text';
+            }
+
+            updateHighlight(language) {
+                const codeBlock = document.getElementById('code-content');
+                codeBlock.className = `language-${this.getPrismLang(language)}`;
+                this.handleInput(document.getElementById('code-input').value);
+            }
+
+            setLanguage(lang) {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (file) {
+                    file.language = lang;
+                    if (lang === 'document') {
+                        file.type = 'document';
+                        this.showDocumentEditor(file);
+                    } else {
+                        file.type = 'code';
+                        this.showCodeEditor(file);
+                    }
+                    this.updateHighlight(lang);
+                    this.saveCurrentProject();
+                }
+            }
+
+            syncScroll() {
+                const input = document.getElementById('code-input');
+                const highlight = document.getElementById('code-highlight');
+                highlight.scrollTop = input.scrollTop;
+                highlight.scrollLeft = input.scrollLeft;
+            }
+
+            handleKeydown(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = e.target.selectionStart;
+                    const end = e.target.selectionEnd;
+                    const value = e.target.value;
+                    e.target.value = value.substring(0, start) + '  ' + value.substring(end);
+                    e.target.selectionStart = e.target.selectionEnd = start + 2;
+                    this.handleInput(e.target.value);
+                }
+                
+                // Update cursor position
+                const lines = e.target.value.substring(0, e.target.selectionStart).split('\n');
+                const line = lines.length;
+                const col = lines[lines.length - 1].length + 1;
+                document.getElementById('cursor-pos').textContent = `Ln ${line}, Col ${col}`;
+                
+                // Auto-save trigger
+                this.markUnsaved();
+            }
+
+            formatCode() {
+                const input = document.getElementById('code-input');
+                let code = input.value;
+                const file = this.files.find(f => f.id === this.activeFile);
+                
+                if (file?.language === 'json') {
+                    try {
+                        code = JSON.stringify(JSON.parse(code), null, 2);
+                        input.value = code;
+                        this.handleInput(code);
+                        this.showToast('JSON formatted', 'success');
+                    } catch(e) {
+                        this.showToast('Invalid JSON', 'error');
+                    }
+                } else if (file?.language === 'html') {
+                    // Simple HTML formatting
+                    code = code.replace(/></g, '>\n<').replace(/\n\s*\n/g, '\n');
+                    input.value = code;
+                    this.handleInput(code);
+                    this.showToast('HTML formatted', 'success');
+                } else {
+                    // Basic indentation
+                    code = code.replace(/^\s+/gm, match => match.replace(/\t/g, '  '));
+                    input.value = code;
+                    this.handleInput(code);
+                }
+            }
+
+            downloadFile() {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (!file) return;
+                
+                const blob = new Blob([file.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.showToast(`Downloaded ${file.name}`, 'success');
+            }
+
+            // Auto-save
+            setupAutoSave() {
+                if (this.autoSaveInterval) clearInterval(this.autoSaveInterval);
+                
+                this.autoSaveInterval = setInterval(() => {
+                    if (this.unsavedChanges.size > 0 && this.settings.autoSave !== false) {
+                        this.saveCurrentProject();
+                        this.unsavedChanges.clear();
+                        this.updateFileTree();
+                        this.showSaveIndicator();
+                    }
+                }, 30000); // Auto-save every 30 seconds
+            }
+
+            markUnsaved() {
+                if (this.activeFile) {
+                    this.unsavedChanges.add(this.activeFile);
+                    this.updateFileTree();
+                }
+            }
+
+            showSaveIndicator() {
+                const indicator = document.getElementById('save-indicator');
+                indicator.classList.add('show');
+                setTimeout(() => indicator.classList.remove('show'), 2000);
+            }
+
+            // AI Integration
+            updateAIContext(file) {
+                if (!file) return;
+                
+                const contextInfo = document.getElementById('context-info');
+                const preview = file.content.substring(0, 100).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                contextInfo.textContent = `${file.name} (${file.type})`;
+                
+                // Add to context memory
+                this.contextMemory.push({
+                    file: file.name,
+                    type: file.type,
+                    preview: preview,
+                    timestamp: new Date().toISOString()
+                });
+                
+                if (this.contextMemory.length > 5) this.contextMemory.shift();
+                
+                this.updateContextDisplay();
+                this.saveSession();
+            }
+
+            updateContextDisplay() {
+                const container = document.getElementById('context-tags');
+                container.innerHTML = this.contextMemory.slice(-3).map((ctx, i) => `
+                    <span class="px-2 py-0.5 bg-gray-800 rounded text-[10px] text-gray-400 truncate max-w-[80px]" title="${ctx.file}">
+                        ${ctx.file}
+                    </span>
+                `).join('');
+            }
+
+            clearContext() {
+                this.contextMemory = [];
+                this.updateContextDisplay();
+                localStorage.removeItem('em-context');
+            }
+
+            setPreset(preset) {
+                this.currentPreset = preset;
+                document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+                document.getElementById(`preset-${preset}`).classList.add('active');
+                
+                const messages = {
+                    'code': 'Switched to Code Expert mode. I will provide technical, precise responses.',
+                    'explain': 'Switched to Explainer mode. I will break down concepts simply.',
+                    'review': 'Switched to Code Review mode. I will critically analyze your code.',
+                    'creative': 'Switched to Creative mode. Let\'s brainstorm innovative solutions.'
+                };
+                
+                this.addMessage('ai', messages[preset]);
+            }
+
+            async sendMessage() {
+                const input = document.getElementById('ai-input');
+                const message = input.value.trim();
+                if (!message) return;
+                
+                input.value = '';
+                this.addMessage('user', message);
+                
+                document.getElementById('ai-processing').classList.remove('hidden');
+                document.getElementById('ai-processing').classList.add('flex');
+                
+                try {
+                    const response = await this.callAI(message);
+                    this.addMessage('ai', response);
+                    
+                    this.chatHistory.push({ role: 'user', content: message, timestamp: Date.now() });
+                    this.chatHistory.push({ role: 'ai', content: response, timestamp: Date.now() });
+                    this.saveSession();
+                } catch (error) {
+                    this.addMessage('ai', `Error: ${error.message}`);
+                    this.showToast(error.message, 'error');
+                } finally {
+                    document.getElementById('ai-processing').classList.add('hidden');
+                    document.getElementById('ai-processing').classList.remove('flex');
+                }
+            }
+
+            async callAI(message) {
+                const settings = this.settings;
+                const file = this.files.find(f => f.id === this.activeFile);
+                
+                // Build context
+                let context = '';
+                if (settings.aiContext !== false && file) {
+                    context = `Current file (${file.name}, ${file.type}):\n\`\`\`\n${file.content.substring(0, 4000)}\n\`\`\`\n\n`;
+                }
+                
+                if (this.contextMemory.length > 0) {
+                    context += 'Recent workspace files:\n';
+                    this.contextMemory.slice(-3).forEach((ctx, i) => {
+                        context += `${i+1}. ${ctx.file} (${ctx.type})\n`;
+                    });
+                    context += '\n';
+                }
+                
+                const presets = {
+                    'code': 'You are an expert programmer. Provide concise, technical responses with code examples.',
+                    'explain': 'You are a teacher. Explain concepts simply with analogies.',
+                    'review': 'You are a senior code reviewer. Find bugs and suggest improvements.',
+                    'creative': 'You are a creative technologist. Brainstorm innovative solutions.'
+                };
+                
+                const systemPrompt = presets[this.currentPreset] || presets['code'];
+                
+                // Demo mode
+                if (!settings.provider || settings.provider === 'demo') {
+                    await new Promise(r => setTimeout(r, 1000));
+                    return this.generateDemoResponse(message, this.currentPreset, file);
+                }
+                
+                // Real API call
+                return await this.makeAPIRequest(settings, systemPrompt, context + message);
+            }
+
+            async makeAPIRequest(settings, systemPrompt, userMessage) {
+                const provider = settings.provider;
+                
+                switch(provider) {
+                    case 'ollama':
+                        return await this.callOllama(settings, systemPrompt, userMessage);
+                    case 'openai':
+                        return await this.callOpenAI(settings, systemPrompt, userMessage);
+                    case 'anthropic':
+                        return await this.callAnthropic(settings, systemPrompt, userMessage);
+                    case 'google':
+                        return await this.callGoogle(settings, systemPrompt, userMessage);
+                    case 'custom':
+                        return await this.callCustom(settings, systemPrompt, userMessage);
+                    default:
+                        throw new Error('Unknown provider');
+                }
+            }
+
+            async callOllama(settings, systemPrompt, message) {
+                const url = settings.ollamaUrl || 'http://localhost:11434';
+                const model = settings.ollamaModel || 'codellama';
+                
+                const response = await fetch(`${url}/api/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: model,
+                        prompt: `${systemPrompt}\n\nUser: ${message}\n\nAssistant:`,
+                        stream: false,
+                        options: {
+                            temperature: parseFloat(settings.temperature) || 0.7,
+                            num_predict: parseInt(settings.maxTokens) || 2000
+                        }
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Ollama connection failed. Is it running?');
+                
+                const data = await response.json();
+                return data.response;
+            }
+
+            async callOpenAI(settings, systemPrompt, message) {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${settings.openaiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: settings.openaiModel || 'gpt-4',
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: message }
+                        ],
+                        temperature: parseFloat(settings.temperature) || 0.7,
+                        max_tokens: parseInt(settings.maxTokens) || 2000
+                    })
+                });
+                
+                if (!response.ok) throw new Error('OpenAI API error');
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            }
+
+            async callAnthropic(settings, systemPrompt, message) {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'x-api-key': settings.anthropicKey,
+                        'Content-Type': 'application/json',
+                        'anthropic-version': '2023-06-01'
+                    },
+                    body: JSON.stringify({
+                        model: settings.anthropicModel || 'claude-3-opus-20240229',
+                        max_tokens: parseInt(settings.maxTokens) || 2000,
+                        temperature: parseFloat(settings.temperature) || 0.7,
+                        system: systemPrompt,
+                        messages: [{ role: 'user', content: message }]
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Anthropic API error');
+                
+                const data = await response.json();
+                return data.content[0].text;
+            }
+
+            async callGoogle(settings, systemPrompt, message) {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${settings.googleModel || 'gemini-pro'}:generateContent?key=${settings.googleKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `${systemPrompt}\n\nUser: ${message}`
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: parseFloat(settings.temperature) || 0.7,
+                            maxOutputTokens: parseInt(settings.maxTokens) || 2000
+                        }
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Google API error');
+                
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            }
+
+            async callCustom(settings, systemPrompt, message) {
+                const response = await fetch(`${settings.customUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${settings.customKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: settings.customModel,
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: message }
+                        ],
+                        temperature: parseFloat(settings.temperature) || 0.7,
+                        max_tokens: parseInt(settings.maxTokens) || 2000
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Custom API error');
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            }
+
+            generateDemoResponse(message, preset, file) {
+                const responses = {
+                    'code': `Here's a solution:\n\n\`\`\`javascript\nfunction solution() {\n  // AI-generated code based on: ${message.substring(0, 50)}...\n  return 'Implementation';\n}\n\`\`\`\n\nThis uses best practices and O(n) complexity.`,
+                    'explain': `Let me explain "${message.substring(0, 50)}..."\n\n**Key Points:**\n1. Core concept breakdown\n2. Step-by-step implementation\n3. Best practices to follow\n\nThink of it as building blocks!`,
+                    'review': `Code Review:\n\n⚠️ **Issues:**\n- Consider error handling\n- Add input validation\n- Optimize loop structure\n\n✅ **Suggestions:**\n- Use const where possible\n- Add JSDoc comments`,
+                    'creative': `Creative ideas:\n\n🚀 **Innovation 1:** AI-powered automation\n🎨 **Innovation 2:** Visual workflow builder\n⚡ **Innovation 3:** Real-time collaboration\n\nWhich interests you?`
+                };
+                return responses[preset] || responses['code'];
+            }
+
+            quickAction(action) {
+                const actions = {
+                    'explain': 'Explain this code in detail',
+                    'fix': 'Find and fix any bugs in this code',
+                    'optimize': 'Optimize this code for better performance',
+                    'document': 'Generate documentation for this code',
+                    'test': 'Write unit tests for this code'
+                };
+                
+                document.getElementById('ai-input').value = actions[action];
+                this.sendMessage();
+            }
+
+            addMessage(role, content) {
+                const container = document.getElementById('chat-messages');
+                const bubble = document.createElement('div');
+                bubble.className = `chat-bubble chat-${role} text-sm`;
+                
+                let html = content
+                    .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre class="bg-[#0a0a0f] p-3 rounded-lg mt-2 overflow-x-auto border border-gray-800"><code class="text-xs font-mono text-cyan-400">$2</code></pre>')
+                    .replace(/`([^`]+)`/g, '<code class="bg-[#0a0a0f] px-1.5 py-0.5 rounded text-pink-400 text-xs">$1</code>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-cyan-300">$1</strong>')
+                    .replace(/\n/g, '<br>');
+                
+                bubble.innerHTML = html;
+                container.appendChild(bubble);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            renderChatHistory() {
+                const container = document.getElementById('chat-messages');
+                container.innerHTML = '<div class="chat-bubble chat-ai text-sm"><p class="mb-2 font-medium text-cyan-400">👋 Welcome back!</p><p class="text-gray-400">Previous conversation restored.</p></div>';
+                
+                this.chatHistory.forEach(msg => {
+                    this.addMessage(msg.role, msg.content);
+                });
+            }
+
+            exportChat() {
+                const chat = this.chatHistory.map(h => `[${new Date(h.timestamp).toLocaleString()}] ${h.role.toUpperCase()}: ${h.content}`).join('\n\n---\n\n');
+                const blob = new Blob([chat], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `em-chat-${new Date().toISOString().split('T')[0]}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            clearChat() {
+                this.chatHistory = [];
+                localStorage.removeItem('em-chat-history');
+                document.getElementById('chat-messages').innerHTML = `
+                    <div class="chat-bubble chat-ai text-sm">
+                        <p class="mb-2 font-medium text-cyan-400">👋 Chat cleared!</p>
+                        <p class="text-gray-400">How can I help you today?</p>
+                    </div>
+                `;
+            }
+
+            handleAIKeydown(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    this.sendMessage();
+                }
+            }
+
+            // Settings Management
+            loadSettings() {
+                const saved = localStorage.getItem('em-settings');
+                const defaults = {
+                    provider: 'demo',
+                    temperature: 0.7,
+                    maxTokens: 2000,
+                    theme: 'dark',
+                    fontSize: 14,
+                    autoSave: true,
+                    autoRestore: true,
+                    aiContext: true,
+                    rememberAPI: true
+                };
+                
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        return { ...defaults, ...parsed };
+                    } catch(e) {
+                        return defaults;
+                    }
+                }
+                return defaults;
+            }
+
+            saveSettings() {
+                const rememberAPI = document.getElementById('remember-api').checked;
+                
+                this.settings = {
+                    provider: this.getActiveProvider(),
+                    rememberAPI: rememberAPI,
+                    
+                    // Ollama
+                    ollamaUrl: document.getElementById('ollama-url').value,
+                    ollamaModel: document.getElementById('ollama-model').value,
+                    
+                    // OpenAI
+                    openaiKey: rememberAPI ? document.getElementById('openai-key').value : '',
+                    openaiModel: document.getElementById('openai-model').value,
+                    
+                    // Anthropic
+                    anthropicKey: rememberAPI ? document.getElementById('anthropic-key').value : '',
+                    anthropicModel: document.getElementById('anthropic-model').value,
+                    
+                    // Google
+                    googleKey: rememberAPI ? document.getElementById('google-key').value : '',
+                    googleModel: document.getElementById('google-model').value,
+                    
+                    // Custom
+                    customUrl: document.getElementById('custom-url').value,
+                    customKey: rememberAPI ? document.getElementById('custom-key').value : '',
+                    customModel: document.getElementById('custom-model').value,
+                    
+                    // Common
+                    temperature: document.getElementById('ai-temperature').value,
+                    maxTokens: document.getElementById('ai-max-tokens').value,
+                    
+                    // Editor
+                    autoSave: document.getElementById('auto-save').checked,
+                    autoRestore: document.getElementById('auto-restore').checked
+                };
+                
+                localStorage.setItem('em-settings', JSON.stringify(this.settings));
+                this.updateAIStatus();
+                this.toggleSettings();
+                this.showToast('Settings saved successfully', 'success');
+            }
+
+            getActiveProvider() {
+                const tabs = ['ollama', 'openai', 'anthropic', 'google', 'custom'];
+                for (const tab of tabs) {
+                    if (!document.getElementById(`settings-${tab}`).classList.contains('hidden')) {
+                        return tab;
+                    }
+                }
+                return 'demo';
+            }
+
+            switchProviderTab(provider) {
+                document.querySelectorAll('.provider-tab').forEach(t => {
+                    t.classList.remove('text-cyan-400', 'border-b-2', 'border-cyan-400');
+                    t.classList.add('text-gray-500');
+                });
+                document.getElementById(`tab-${provider}`).classList.add('text-cyan-400', 'border-b-2', 'border-cyan-400');
+                document.getElementById(`tab-${provider}`).classList.remove('text-gray-500');
+                
+                document.querySelectorAll('.provider-settings').forEach(s => s.classList.add('hidden'));
+                document.getElementById(`settings-${provider}`).classList.remove('hidden');
+            }
+
+            async refreshOllamaModels() {
+                const url = document.getElementById('ollama-url').value || 'http://localhost:11434';
+                
+                try {
+                    const response = await fetch(`${url}/api/tags`);
+                    if (!response.ok) throw new Error('Failed to fetch models');
+                    
+                    const data = await response.json();
+                    const select = document.getElementById('ollama-model');
+                    select.innerHTML = data.models.map(m => 
+                        `<option value="${m.name}">${m.name}</option>`
+                    ).join('');
+                    
+                    this.showToast('Ollama models refreshed', 'success');
+                } catch (error) {
+                    this.showToast('Could not connect to Ollama', 'error');
+                }
+            }
+
+            async testConnection() {
+                const provider = this.getActiveProvider();
+                this.showToast(`Testing ${provider} connection...`, 'warning');
+                
+                try {
+                    let success = false;
+                    
+                    if (provider === 'ollama') {
+                        const url = document.getElementById('ollama-url').value || 'http://localhost:11434';
+                        const response = await fetch(`${url}/api/tags`);
+                        success = response.ok;
+                    } else if (provider === 'openai') {
+                        const key = document.getElementById('openai-key').value;
+                        if (!key) throw new Error('No API key provided');
+                        const response = await fetch('https://api.openai.com/v1/models', {
+                            headers: { 'Authorization': `Bearer ${key}` }
+                        });
+                        success = response.ok;
+                    }
+                    // Add other providers as needed
+                    
+                    if (success) {
+                        this.showToast('Connection successful!', 'success');
+                    } else {
+                        throw new Error('Connection failed');
+                    }
+                } catch (error) {
+                    this.showToast(`Connection failed: ${error.message}`, 'error');
+                }
+            }
+
+            toggleSettings() {
+                const modal = document.getElementById('settings-modal');
+                modal.classList.toggle('hidden');
+                
+                if (!modal.classList.contains('hidden')) {
+                    this.populateSettings();
+                }
+            }
+
+            populateSettings() {
+                // Set provider tab
+                const provider = this.settings.provider || 'ollama';
+                this.switchProviderTab(provider);
+                
+                // Ollama
+                document.getElementById('ollama-url').value = this.settings.ollamaUrl || 'http://localhost:11434';
+                document.getElementById('ollama-model').value = this.settings.ollamaModel || 'codellama';
+                
+                // OpenAI
+                document.getElementById('openai-key').value = this.settings.openaiKey || '';
+                document.getElementById('openai-model').value = this.settings.openaiModel || 'gpt-4';
+                
+                // Anthropic
+                document.getElementById('anthropic-key').value = this.settings.anthropicKey || '';
+                document.getElementById('anthropic-model').value = this.settings.anthropicModel || 'claude-3-opus-20240229';
+                
+                // Google
+                document.getElementById('google-key').value = this.settings.googleKey || '';
+                document.getElementById('google-model').value = this.settings.googleModel || 'gemini-pro';
+                
+                // Custom
+                document.getElementById('custom-url').value = this.settings.customUrl || '';
+                document.getElementById('custom-key').value = this.settings.customKey || '';
+                document.getElementById('custom-model').value = this.settings.customModel || '';
+                
+                // Common
+                document.getElementById('ai-temperature').value = this.settings.temperature || 0.7;
+                document.getElementById('ai-max-tokens').value = this.settings.maxTokens || 2000;
+                document.getElementById('remember-api').checked = this.settings.rememberAPI !== false;
+                document.getElementById('auto-save').checked = this.settings.autoSave !== false;
+                document.getElementById('auto-restore').checked = this.settings.autoRestore !== false;
+            }
+
+            updateAIStatus() {
+                const statusDot = document.getElementById('ai-status-dot');
+                const providerDisplay = document.getElementById('ai-provider-display');
+                const modelDisplay = document.getElementById('current-model-name');
+                const providerBadge = document.getElementById('current-provider-name');
+                const memoryStatus = document.getElementById('ai-memory-status');
+                
+                const provider = this.settings.provider || 'demo';
+                
+                if (provider === 'demo') {
+                    statusDot.className = 'status-dot status-offline';
+                    providerDisplay.textContent = 'Demo Mode';
+                    modelDisplay.textContent = 'Demo AI';
+                    providerBadge.textContent = 'Offline';
+                    memoryStatus.classList.add('hidden');
+                    memoryStatus.classList.remove('flex');
+                } else {
+                    statusDot.className = 'status-dot status-online';
+                    providerDisplay.textContent = provider.charAt(0).toUpperCase() + provider.slice(1);
+                    
+                    const modelNames = {
+                        'ollama': this.settings.ollamaModel || 'codellama',
+                        'openai': this.settings.openaiModel || 'gpt-4',
+                        'anthropic': this.settings.anthropicModel || 'claude-3',
+                        'google': this.settings.googleModel || 'gemini-pro',
+                        'custom': this.settings.customModel || 'custom'
+                    };
+                    
+                    modelDisplay.textContent = modelNames[provider];
+                    providerBadge.textContent = provider;
+                    memoryStatus.classList.remove('hidden');
+                    memoryStatus.classList.add('flex');
+                }
+            }
+
+            showModelSwitcher() {
+                const modal = document.getElementById('model-switcher-modal');
+                const list = document.getElementById('model-list');
+                
+                const providers = [
+                    { id: 'ollama', name: 'Ollama (Local)', icon: '🖥️', models: ['codellama', 'llama2', 'mistral', 'deepseek-coder'] },
+                    { id: 'openai', name: 'OpenAI', icon: '🤖', models: ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo'] },
+                    { id: 'anthropic', name: 'Anthropic', icon: '🧠', models: ['claude-3-opus', 'claude-3-sonnet', 'claude-3-haiku'] },
+                    { id: 'google', name: 'Google', icon: '🔍', models: ['gemini-pro', 'gemini-ultra'] },
+                    { id: 'demo', name: 'Demo Mode', icon: '💡', models: ['demo'] }
+                ];
+                
+                list.innerHTML = providers.map(p => `
+                    <div class="p-3 rounded-lg border border-gray-800 hover:border-cyan-500/50 cursor-pointer transition ${this.settings.provider === p.id ? 'bg-cyan-950/20 border-cyan-500/50' : 'bg-gray-900/50'}" 
+                         onclick="app.switchProvider('${p.id}')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xl">${p.icon}</span>
+                                <div>
+                                    <div class="font-medium text-gray-200">${p.name}</div>
+                                    <div class="text-xs text-gray-500">${p.models.join(', ')}</div>
+                                </div>
+                            </div>
+                            ${this.settings.provider === p.id ? '<span class="text-cyan-400 text-xs font-medium">Active</span>' : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+                modal.classList.remove('hidden');
+            }
+
+            hideModelSwitcher() {
+                document.getElementById('model-switcher-modal').classList.add('hidden');
+            }
+
+            switchProvider(provider) {
+                this.settings.provider = provider;
+                localStorage.setItem('em-settings', JSON.stringify(this.settings));
+                this.updateAIStatus();
+                this.hideModelSwitcher();
+                this.showToast(`Switched to ${provider}`, 'success');
+            }
+
+            toggleKeyVisibility(id) {
+                const input = document.getElementById(id);
+                input.type = input.type === 'password' ? 'text' : 'password';
+            }
+
+            setFontSize(size) {
+                document.querySelectorAll('.editor-layer').forEach(el => {
+                    el.style.fontSize = size + 'px';
+                });
+            }
+
+            // UI Updates
+            updateFileTree() {
+                const tree = document.getElementById('file-tree');
+                const filter = (this.fileFilter || '').toLowerCase();
+                
+                tree.innerHTML = this.files
+                    .filter(f => f.name.toLowerCase().includes(filter))
+                    .map(file => {
+                        const isUnsaved = this.unsavedChanges.has(file.id);
+                        return `
+                        <div class="file-item flex items-center gap-2 px-3 py-2 cursor-pointer text-sm ${file.id === this.activeFile ? 'active' : 'text-gray-400'} ${isUnsaved ? 'unsaved' : ''}" 
+                             onclick="app.switchFile('${file.id}')" title="${file.name}${isUnsaved ? ' (unsaved)' : ''}">
+                            ${this.getFileIcon(file.type)}
+                            <span class="truncate flex-1">${file.name}</span>
+                            ${file.type === 'document' ? `<span class="text-xs text-gray-600">${file.wordCount || 0}w</span>` : ''}
+                        </div>
+                    `;
+                    }).join('');
+                
+                document.getElementById('file-count').textContent = `${this.files.length} files`;
+            }
+
+            searchFiles(query) {
+                this.fileFilter = query;
+                this.updateFileTree();
+            }
+
+            getFileIcon(type) {
+                const icons = {
+                    'code': '<svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>',
+                    'document': '<svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>',
+                    'image': '<svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>',
+                    'video': '<svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>'
+                };
+                return icons[type] || icons['code'];
+            }
+
+            updateTabs() {
+                const tabs = document.getElementById('tabs');
+                tabs.innerHTML = this.files.map(file => `
+                    <div class="flex items-center gap-2 px-4 py-2 border-r border-gray-800 cursor-pointer hover:bg-[#1e1e2e] transition ${file.id === this.activeFile ? 'bg-[#0a0a0f] border-t-2 border-t-cyan-500' : 'text-gray-500'}" 
+                         onclick="app.switchFile('${file.id}')">
+                        ${this.getFileIcon(file.type)}
+                        <span class="text-sm truncate max-w-[120px]">${file.name}</span>
+                        ${this.unsavedChanges.has(file.id) ? '<span class="w-2 h-2 bg-cyan-400 rounded-full"></span>' : ''}
+                        <button onclick="event.stopPropagation(); app.deleteFile('${file.id}')" class="hover:text-red-400 ml-2 opacity-0 hover:opacity-100">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            updateStats() {
+                const file = this.files.find(f => f.id === this.activeFile);
+                if (file) {
+                    document.getElementById('doc-type').textContent = file.language.toUpperCase();
+                    document.getElementById('file-size').textContent = this.formatBytes(file.size);
+                    document.getElementById('word-count').textContent = `${file.wordCount || 0} words`;
+                    
+                    const tokens = Math.ceil((file.content || '').length / 4);
+                    document.getElementById('token-count').textContent = `${tokens} tokens`;
+                }
+            }
+
+            updateWorkspaceStats() {
+                const codeFiles = this.files.filter(f => f.type === 'code').length;
+                const docFiles = this.files.filter(f => f.type === 'document').length;
+                const totalSize = this.files.reduce((acc, f) => acc + (f.size || 0), 0);
+                
+                document.getElementById('stat-files').textContent = this.files.length;
+                document.getElementById('stat-code').textContent = codeFiles;
+                document.getElementById('stat-docs').textContent = docFiles;
+                document.getElementById('storage-used').textContent = this.formatBytes(totalSize);
+                
+                const percent = Math.min((totalSize / (50 * 1024 * 1024)) * 100, 100);
+                document.getElementById('storage-bar').style.width = `${percent}%`;
+            }
+
+            formatBytes(bytes) {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            formatDate(isoString) {
+                const date = new Date(isoString);
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            deleteFile(id) {
+                if (!confirm('Delete this file?')) return;
+                
+                this.files = this.files.filter(f => f.id !== id);
+                this.unsavedChanges.delete(id);
+                
+                if (this.activeFile === id) {
+                    this.activeFile = this.files.length > 0 ? this.files[0].id : null;
+                    if (this.activeFile) this.switchFile(this.activeFile);
+                    else {
+                        document.getElementById('code-input').value = '';
+                        document.getElementById('code-content').innerHTML = '';
+                        document.getElementById('document-editor').innerHTML = '';
+                    }
+                }
+                
+                this.updateFileTree();
+                this.updateTabs();
+                this.saveCurrentProject();
+                this.updateWorkspaceStats();
+            }
+
+            clearAll() {
+                if (!confirm('Clear all files in this project?')) return;
+                
+                this.files = [];
+                this.activeFile = null;
+                this.unsavedChanges.clear();
+                document.getElementById('code-input').value = '';
+                document.getElementById('code-content').innerHTML = '';
+                document.getElementById('document-editor').innerHTML = '';
+                
+                this.updateFileTree();
+                this.updateTabs();
+                this.saveCurrentProject();
+                this.updateWorkspaceStats();
+                this.showToast('All files cleared', 'warning');
+            }
+
+            // Resizers
+            setupResizers() {
+                // Vertical resizer (AI panel)
+                const resizer = document.getElementById('resizer');
+                const aiPane = document.getElementById('ai-pane');
+                let isResizing = false;
+
+                resizer.addEventListener('mousedown', (e) => {
+                    isResizing = true;
+                    document.body.style.cursor = 'col-resize';
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isResizing) return;
+                    const container = document.querySelector('main');
+                    const newWidth = container.offsetWidth - e.clientX + container.getBoundingClientRect().left;
+                    if (newWidth > 300 && newWidth < 600) {
+                        aiPane.style.width = newWidth + 'px';
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isResizing = false;
+                    document.body.style.cursor = 'default';
+                });
+
+                // Horizontal resizer (preview)
+                const hResizer = document.getElementById('preview-resizer');
+                const editorPane = document.getElementById('editor-pane');
+                const previewPane = document.getElementById('preview-pane');
+                let isHResizing = false;
+
+                if (hResizer) {
+                    hResizer.addEventListener('mousedown', (e) => {
+                        isHResizing = true;
+                        document.body.style.cursor = 'row-resize';
+                        e.preventDefault();
+                    });
+
+                    document.addEventListener('mousemove', (e) => {
+                        if (!isHResizing) return;
+                        const container = document.getElementById('workspace-container');
+                        const rect = container.getBoundingClientRect();
+                        const percent = ((e.clientX - rect.left) / rect.width) * 100;
+                        
+                        if (percent > 20 && percent < 80) {
+                            editorPane.style.width = `${percent}%`;
+                            previewPane.style.width = `${100 - percent}%`;
+                        }
+                    });
+
+                    document.addEventListener('mouseup', () => {
+                        isHResizing = false;
+                        document.body.style.cursor = 'default';
+                    });
+                }
+            }
+
+            // Keyboard Shortcuts
+            setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        switch(e.key) {
+                            case 's':
+                                e.preventDefault();
+                                this.saveCurrentProject();
+                                this.showToast('Project saved', 'success');
+                                break;
+                            case 'n':
+                                e.preventDefault();
+                                this.newFile('code');
+                                break;
+                            case 'o':
+                                e.preventDefault();
+                                document.getElementById('file-upload').click();
+                                break;
+                            case ',':
+                                e.preventDefault();
+                                this.toggleSettings();
+                                break;
+                        }
+                    }
+                });
+            }
+
+            // Utilities
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type} flex items-center gap-2`;
+                
+                const icons = {
+                    success: '<svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
+                    error: '<svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>',
+                    warning: '<svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>',
+                    info: '<svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+                };
+                
+                toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+                container.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            showMedia(file) {
+                const modal = document.getElementById('media-modal');
+                const content = document.getElementById('media-content');
+                
+                if (file.type === 'image') {
+                    content.innerHTML = `<img src="${file.blob || file.content}" class="max-w-full max-h-[85vh] mx-auto rounded-lg shadow-2xl" alt="${file.name}">`;
+                } else if (file.type === 'video') {
+                    content.innerHTML = `
+                        <video controls class="max-w-full max-h-[85vh] mx-auto rounded-lg shadow-2xl">
+                            <source src="${file.blob || file.content}" type="video/mp4">
+                        </video>`;
+                }
+                
+                modal.classList.remove('hidden');
+            }
+
+            closeMedia() {
+                document.getElementById('media-modal').classList.add('hidden');
+            }
+
+            checkSharedProject() {
+                // Check for shared project in URL
+                const params = new URLSearchParams(window.location.search);
+                const shared = params.get('project');
+                if (shared) {
+                    try {
+                        const projectData = JSON.parse(atob(shared));
+                        this.showToast('Loading shared project...', 'info');
+                        // Import shared project logic here
+                    } catch(e) {
+                        console.error('Invalid shared project');
+                    }
+                }
+            }
+
+            newFolder() {
+                const name = prompt('Folder name:');
+                if (name) {
+                    this.showToast('Folders coming in next update!', 'info');
+                }
+            }
+
+            collapseAll() {
+                this.showToast('Collapse all coming in next update!', 'info');
+            }
+        }
+
+        // Initialize app
+        const app = new EmmieeMakanaki();
+    </script>
+</body>
+</html>
